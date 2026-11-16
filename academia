@@ -1,0 +1,208 @@
+
+app.get('/', (req, res) => {
+    res.send(`
+    <!DOCTYPE html>
+    <html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Academia FitLife</title>
+
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: Arial, sans-serif;
+            }
+
+            body {
+                background: #f1f4f9;
+                color: #263238;
+            }
+
+            header {
+                background: #172554;
+                color: white;
+                padding: 25px 40px;
+            }
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            header p {
+                margin-top: 8px;
+                color: #cbd5e1;
+            }
+
+            main {
+                max-width: 1100px;
+                margin: 40px auto;
+                padding: 20px;
+            }
+
+            .boas-vindas {
+                margin-bottom: 30px;
+            }
+
+            .boas-vindas h2 {
+                font-size: 25px;
+                margin-bottom: 10px;
+            }
+
+            .boas-vindas p {
+                color: #64748b;
+            }
+
+            .cards {
+                display: grid;
+                grid-template-columns:
+                    repeat(auto-fit, minmax(220px, 1fr));
+                gap: 20px;
+            }
+
+            .card {
+                background: white;
+                padding: 25px;
+                border-radius: 12px;
+                box-shadow: 0 3px 12px #00000012;
+                border: 1px solid #e2e8f0;
+                transition: 0.2s;
+            }
+
+            .card:hover {
+                transform: translateY(-4px);
+            }
+
+            .card h3 {
+                margin-bottom: 12px;
+                color: #172554;
+            }
+
+            .card p {
+                color: #64748b;
+                font-size: 14px;
+                margin-bottom: 20px;
+            }
+
+            .card a {
+                display: inline-block;
+                background: #2563eb;
+                color: white;
+                text-decoration: none;
+                padding: 10px 18px;
+                border-radius: 7px;
+                font-size: 14px;
+            }
+
+            .card a:hover {
+                background: #1d4ed8;
+            }
+
+            .consultas {
+                margin-top: 40px;
+            }
+
+            .consultas h2 {
+                margin-bottom: 20px;
+            }
+
+            .consulta-lista {
+                display: grid;
+                grid-template-columns:
+                    repeat(auto-fit, minmax(150px, 1fr));
+                gap: 12px;
+            }
+
+            .consulta-lista a {
+                background: white;
+                padding: 18px;
+                text-align: center;
+                text-decoration: none;
+                color: #172554;
+                border-radius: 9px;
+                border: 1px solid #e2e8f0;
+                font-weight: bold;
+            }
+
+            .consulta-lista a:hover {
+                background: #dbeafe;
+            }
+
+            footer {
+                text-align: center;
+                padding: 25px;
+                color: #64748b;
+                margin-top: 40px;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <header>
+            <h1>FITLIFE | Academia</h1>
+            <p>Sistema de Gestão de Academia</p>
+        </header>
+
+        <main>
+
+            <section class="boas-vindas">
+                <h2>Bem-vindo ao sistema!</h2>
+                <p>
+                    Gerencie alunos, planos, modalidades e
+                    matrículas de maneira simples e organizada.
+                </p>
+            </section>
+
+            <section class="cards">
+
+                <div class="card">
+                    <h3>👥 Alunos</h3>
+                    <p>Consulte os alunos cadastrados na academia.</p>
+                    <a href="/alunos">Ver alunos</a>
+                </div>
+
+                <div class="card">
+                    <h3>💳 Planos</h3>
+                    <p>Consulte os planos e seus valores mensais.</p>
+                    <a href="/planos">Ver planos</a>
+                </div>
+
+                <div class="card">
+                    <h3>🏋️ Modalidades</h3>
+                    <p>Confira as atividades disponíveis na academia.</p>
+                    <a href="/modalidades">Ver modalidades</a>
+                </div>
+
+                <div class="card">
+                    <h3>📋 Matrículas</h3>
+                    <p>Consulte as matrículas dos alunos.</p>
+                    <a href="/matriculas">Ver matrículas</a>
+                </div>
+
+            </section>
+
+            <section class="consultas">
+                <h2>Relatórios e Consultas</h2>
+
+                <div class="consulta-lista">
+                    <a href="/q1">Q1 - Custos</a>
+                    <a href="/q2">Q2 - Matrículas ativas</a>
+                    <a href="/q3">Q3 - Alunos VIP</a>
+                    <a href="/q4">Q4 - Modalidades</a>
+                    <a href="/q5">Q5 - Faturamento</a>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            Sistema de Gestão de Academia | Projeto Acadêmico
+        </footer>
+
+    </body>
+    </html>
+    `);
+});

@@ -1,208 +1,172 @@
+CREATE TABLE alunos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    cpf VARCHAR(11) UNIQUE NOT NULL,
+    telefone VARCHAR(20) NOT NULL,
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-app.get('/', (req, res) => {
-    res.send(`
-    <!DOCTYPE html>
-    <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Academia FitLife</title>
+CREATE TABLE planos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) UNIQUE NOT NULL,
+    valor_mensal_base NUMERIC(10,2) NOT NULL CHECK (valor_mensal_base > 0)
+);
 
-        <style>
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-                font-family: Arial, sans-serif;
-            }
+CREATE TABLE modalidades (
+   id SERIAL PRIMARY KEY,
+    plano_id INT NOT NULL REFERENCES planos(id),
+    nome VARCHAR(100) NOT NULL,
+    sala VARCHAR(50) NOT NULL,
+    capacidade_maxima INT NOT NULL CHECK (capacidade_maxima > 0),
+    disponivel BOOLEAN DEFAULT TRUE
+);
 
-            body {
-                background: #f1f4f9;
-                color: #263238;
-            }
+CREATE TABLE matriculas (
+    id SERIAL PRIMARY KEY,
+    aluno_id INT NOT NULL REFERENCES alunos(id),
+    data_inicio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(20) DEFAULT 'Ativa'
+        CHECK (status IN ('Ativa', 'Cancelada', 'Trancada'))
+);
 
-            header {
-                background: #172554;
-                color: white;
-                padding: 25px 40px;
-            }
+CREATE TABLE itens_matricula (
+    id SERIAL PRIMARY KEY,
+    matricula_id INT NOT NULL REFERENCES matriculas(id),
+    modalidade_id INT NOT NULL REFERENCES modalidades(id),
+    duracao_meses INT NOT NULL CHECK (duracao_meses > 0),
+    valor_mensal_aplicado NUMERIC(10,2) NOT NULL CHECK (valor_mensal_aplicado > 0),
+    taxa_adesao NUMERIC(10,2) DEFAULT 0.00 CHECK (taxa_adesao >= 0)
+);
 
-            header h1 {
-                font-size: 28px;
-            }
 
-            header p {
-                margin-top: 8px;
-                color: #cbd5e1;
-            }
 
-            main {
-                max-width: 1100px;
-                margin: 40px auto;
-                padding: 20px;
-            }
+INSERT INTO planos (nome, valor_mensal_base)
+VALUES
+('Plano Ouro', 190.00),
+('Plano Prata', 130.00),
+('Plano Econômico', 90.00);
 
-            .boas-vindas {
-                margin-bottom: 30px;
-            }
 
-            .boas-vindas h2 {
-                font-size: 25px;
-                margin-bottom: 10px;
-            }
 
-            .boas-vindas p {
-                color: #64748b;
-            }
+INSERT INTO modalidades
+(plano_id, nome, sala, capacidade_maxima, disponivel)
+VALUES
+(1, 'Treinamento Funcional', 'Sala 01', 18, TRUE),
+(2, 'Pilates Básico', 'Studio 03', 16, TRUE),
+(3, 'Musculação Geral', 'Sala 02', 25, TRUE);
 
-            .cards {
-                display: grid;
-                grid-template-columns:
-                    repeat(auto-fit, minmax(220px, 1fr));
-                gap: 20px;
-            }
 
-            .card {
-                background: white;
-                padding: 25px;
-                border-radius: 12px;
-                box-shadow: 0 3px 12px #00000012;
-                border: 1px solid #e2e8f0;
-                transition: 0.2s;
-            }
 
-            .card:hover {
-                transform: translateY(-4px);
-            }
+INSERT INTO alunos (nome, email, cpf, telefone)
+VALUES
+('Brayan de Souza', 'brayan@email.com', '45678901234', '48988881111'),
+('Nicolas Augusto', 'nicolas@email.com', '56789012345', '48988882222'),
+('Victor Farinha', 'victor@email.com', '67890123456', '48988883333'),
+('Noah Navarro', 'noah@email.com', '78901234567', '48988884444');
 
-            .card h3 {
-                margin-bottom: 12px;
-                color: #172554;
-            }
 
-            .card p {
-                color: #64748b;
-                font-size: 14px;
-                margin-bottom: 20px;
-            }
 
-            .card a {
-                display: inline-block;
-                background: #2563eb;
-                color: white;
-                text-decoration: none;
-                padding: 10px 18px;
-                border-radius: 7px;
-                font-size: 14px;
-            }
+VALUES
+(1, 'Ativa'),
+(2, 'Ativa'),
+(3, 'Cancelada'),
+(4, 'Ativa');
 
-            .card a:hover {
-                background: #1d4ed8;
-            }
 
-            .consultas {
-                margin-top: 40px;
-            }
+INSERT INTO itens_matricula
+(matricula_id, modalidade_id, duracao_meses, valor_mensal_aplicado, taxa_adesao)
+VALUES
+(1, 1, 12, 190.00, 80.00),
+(2, 2, 6, 130.00, 40.00),
+(3, 3, 4, 90.00, 0.00),
+(4, 1, 12, 210.00, 80.00);
 
-            .consultas h2 {
-                margin-bottom: 20px;
-            }
 
-            .consulta-lista {
-                display: grid;
-                grid-template-columns:
-                    repeat(auto-fit, minmax(150px, 1fr));
-                gap: 12px;
-            }
 
-            .consulta-lista a {
-                background: white;
-                padding: 18px;
-                text-align: center;
-                text-decoration: none;
-                color: #172554;
-                border-radius: 9px;
-                border: 1px solid #e2e8f0;
-                font-weight: bold;
-            }
+CREATE VIEW vw_modalidades_custo_estimado AS
+SELECT
+    modalidades.nome AS modalidade,
+    modalidades.sala,
+    planos.nome AS plano,
+    (planos.valor_mensal_base * 1.10) AS valor_ajustado
+FROM modalidades
+JOIN planos
+ON modalidades.plano_id = planos.id
+ORDER BY valor_ajustado DESC;
 
-            .consulta-lista a:hover {
-                background: #dbeafe;
-            }
 
-            footer {
-                text-align: center;
-                padding: 25px;
-                color: #64748b;
-                margin-top: 40px;
-            }
-        </style>
-    </head>
 
-    <body>
+CREATE VIEW vw_matriculas_ativas AS
+SELECT
+    alunos.nome AS aluno,
+    alunos.cpf,
+    modalidades.nome AS modalidade,
+    modalidades.sala,
+    itens_matricula.duracao_meses,
+    matriculas.data_inicio
+FROM matriculas
+JOIN alunos
+ON matriculas.aluno_id = alunos.id
+JOIN itens_matricula
+ON matriculas.id = itens_matricula.matricula_id
+JOIN modalidades
+ON itens_matricula.modalidade_id = modalidades.id
+WHERE matriculas.status = 'Ativa';
 
-        <header>
-            <h1>FITLIFE | Academia</h1>
-            <p>Sistema de Gestão de Academia</p>
-        </header>
 
-        <main>
 
-            <section class="boas-vindas">
-                <h2>Bem-vindo ao sistema!</h2>
-                <p>
-                    Gerencie alunos, planos, modalidades e
-                    matrículas de maneira simples e organizada.
-                </p>
-            </section>
+CREATE VIEW vw_alunos_vip AS
+SELECT
+    alunos.nome AS aluno,
+    COUNT(DISTINCT matriculas.id) AS quantidade_contratos_ativos,
+    SUM(
+        (itens_matricula.valor_mensal_aplicado * itens_matricula.duracao_meses)
+        + itens_matricula.taxa_adesao
+    ) AS valor_total_investido
+FROM alunos
+JOIN matriculas
+ON alunos.id = matriculas.aluno_id
+JOIN itens_matricula
+ON matriculas.id = itens_matricula.matricula_id
+WHERE matriculas.status = 'Ativa'
+GROUP BY alunos.id, alunos.nome
+HAVING SUM(
+    (itens_matricula.valor_mensal_aplicado * itens_matricula.duracao_meses)
+    + itens_matricula.taxa_adesao
+) > 1000;
 
-            <section class="cards">
 
-                <div class="card">
-                    <h3>👥 Alunos</h3>
-                    <p>Consulte os alunos cadastrados na academia.</p>
-                    <a href="/alunos">Ver alunos</a>
-                </div>
 
-                <div class="card">
-                    <h3>💳 Planos</h3>
-                    <p>Consulte os planos e seus valores mensais.</p>
-                    <a href="/planos">Ver planos</a>
-                </div>
+SELECT
+    modalidades.nome AS modalidade,
+    modalidades.sala,
+    modalidades.capacidade_maxima,
+    planos.nome AS plano,
+    planos.valor_mensal_base
+FROM modalidades
+JOIN planos
+ON modalidades.plano_id = planos.id
+WHERE modalidades.capacidade_maxima >= 15
+AND planos.valor_mensal_base > 100.00
+AND modalidades.disponivel = TRUE;
 
-                <div class="card">
-                    <h3>🏋️ Modalidades</h3>
-                    <p>Confira as atividades disponíveis na academia.</p>
-                    <a href="/modalidades">Ver modalidades</a>
-                </div>
 
-                <div class="card">
-                    <h3>📋 Matrículas</h3>
-                    <p>Consulte as matrículas dos alunos.</p>
-                    <a href="/matriculas">Ver matrículas</a>
-                </div>
 
-            </section>
-
-            <section class="consultas">
-                <h2>Relatórios e Consultas</h2>
-
-                <div class="consulta-lista">
-                    <a href="/q1">Q1 - Custos</a>
-                    <a href="/q2">Q2 - Matrículas ativas</a>
-                    <a href="/q3">Q3 - Alunos VIP</a>
-                    <a href="/q4">Q4 - Modalidades</a>
-                    <a href="/q5">Q5 - Faturamento</a>
-                </div>
-            </section>
-
-        </main>
-
-        <footer>
-            Sistema de Gestão de Academia | Projeto Acadêmico
-        </footer>
-
-    </body>
-    </html>
-    `);
-});
+CREATE VIEW vw_faturamento_medio_plano AS
+SELECT
+    planos.nome AS plano,
+    SUM(
+        (itens_matricula.valor_mensal_aplicado * itens_matricula.duracao_meses)
+        + itens_matricula.taxa_adesao
+    ) AS faturamento_total,
+    AVG(itens_matricula.duracao_meses) AS media_duracao
+FROM planos
+JOIN modalidades
+ON planos.id = modalidades.plano_id
+JOIN itens_matricula
+ON modalidades.id = itens_matricula.modalidade_id
+JOIN matriculas
+ON itens_matricula.matricula_id = matriculas.id
+WHERE matriculas.status = 'Ativa'
+GROUP BY planos.id, planos.nome;
